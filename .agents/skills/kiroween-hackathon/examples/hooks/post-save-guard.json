@@ -1,0 +1,11 @@
+{
+  "version": "v1",
+  "name": "deterministic-ast-guard",
+  "description": "Triggered on post-file save to enforce AST integrity and property checks",
+  "trigger": "PostFileSave",
+  "matcher": "**/*.py",
+  "action": {
+    "type": "command",
+    "command": "python3 scripts/verify_invariants.py"
+  }
+}

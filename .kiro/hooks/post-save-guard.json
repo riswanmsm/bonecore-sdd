@@ -1,0 +1,11 @@
+{
+  "version": "v1",
+  "name": "deterministic-lint-and-guard",
+  "description": "Runs deterministic linting and AST safety checks on file save",
+  "trigger": "PostFileSave",
+  "matcher": "**/*.py",
+  "action": {
+    "type": "command",
+    "command": "python3 scripts/verify_invariants.py"
+  }
+}

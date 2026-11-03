@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "kiroween-sqlite-guard": {
+      "command": "python3",
+      "args": ["-m", "src.mcp_sqlite_service"],
+      "env": {
+        "DB_PATH": "workspace/kiroween.db",
+        "WAL_MODE": "1"
+      }
+    },
+    "kiroween-protocol-bridge": {
+      "command": "node",
+      "args": ["dist/mcp-bridge.js"]
+    }
+  }
+}

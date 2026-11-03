@@ -1,0 +1,21 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+
+# Testing caches
+.pytest_cache/
+.hypothesis/
+
+# macOS metadata
+.DS_Store
+
+# CRITICAL KIROWEEN INVARIANT:
+# The .kiro directory MUST NOT be ignored!
+!.kiro/
