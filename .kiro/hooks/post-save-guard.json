@@ -1,7 +1,7 @@
 {
   "version": "v1",
-  "name": "deterministic-lint-and-guard",
-  "description": "Runs deterministic linting and AST safety checks on file save",
+  "name": "deterministic-lint-and-decoupling-guard",
+  "description": "Runs sub-15ms AST syntax verification and Skeleton Crew zero-domain-leakage checks on file save",
   "trigger": "PostFileSave",
   "matcher": "**/*.py",
   "action": {

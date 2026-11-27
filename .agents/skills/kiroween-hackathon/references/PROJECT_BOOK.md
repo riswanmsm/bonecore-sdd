@@ -308,30 +308,18 @@ flowchart LR
 
 ---
 
-## Chapter 11: The Four Spooky Tracks & Tactical Playbooks
+## Chapter 11: The Four Spooky Tracks & Our Locked Skeleton Crew Playbook
 
-```mermaid
-quadrantChart
-    title Track Strategic Matrix: Technical Depth vs. Visual Appeal
-    x-axis Low Visual Impact --> High Visual Appeal
-    y-axis Single Use-Case --> Multi-System Depth
-    quadrant-1 🧪 Frankenstein (Deep & Visual)
-    quadrant-2 💀 Skeleton Crew (Architectural Depth)
-    quadrant-3 🧟 Resurrection (Thematic Nostalgia)
-    quadrant-4 🎭 Costume Contest (UI Polish First)
-    "Frankenstein": [0.75, 0.85]
-    "Skeleton Crew": [0.40, 0.90]
-    "Resurrection": [0.45, 0.60]
-    "Costume Contest": [0.90, 0.35]
-```
+### 11.1 💀 Track 1: Skeleton Crew (OUR LOCKED CHAMPION TRACK — $5,000 + $10k Startup + $1k Kiro Crew)
+* **Official Mandate:** Build a lean, flexible code template/foundation and demonstrate it powering **two distinct applications**.
+* **Our Winning System (`BoneCore-SDD`):** A 100% domain-agnostic **Spec-Driven Dual-Brain Skeleton Engine** (`src/skeleton_core/`) that compiles `.kiro/specs/domains/*.md` EARS clauses at runtime into `< 5ms` System-1 deterministic guardrails and System-2 Kiro Crew workflows, powering **two radically different mission-critical apps** side-by-side:
+  1. **App 1 — `AegisLedger` (FinTech Atomic Settlement & Fraud Guard):** Double-entry balance conservation (`sum(before) == sum(after)`), idempotent replay veto, and `$50,000` velocity guard.
+  2. **App 2 — `PulseTriage` (Clinical ER Acuity & Medication Safety Verifier):** ESI (1–5) vitals triage, atomic ICU bed allocation lock, and lethal drug contraindication/dosage veto.
+* **Strict Decoupling Invariant:** `src/skeleton_core/` contains **zero imports** from `src/apps/`, enforced on every file save via `.kiro/hooks/post-save-guard.json`.
 
-### 11.1 🧪 Track 1: Frankenstein (Recommended Champion Track)
+### 11.2 🧪 Track 2: Frankenstein
 * **Goal:** Stitch together technologies that don't usually work together.
-* **Winning Formula:** Modern Multimodal AI Agent + Archaic Legacy Protocol (e.g., Telnet, Modbus, ANSI terminals, Morse/Packet Radio).
-
-### 11.2 💀 Track 2: Skeleton Crew
-* **Goal:** Build a lean code template/foundation that powers two distinct applications.
-* **Winning Formula:** A core state-machine or dual-brain agent harness demonstrated powering (1) a financial ledger and (2) a clinical medical triage engine.
+* **Winning Formula:** Modern Multimodal AI Agent + Archaic Legacy Protocol (e.g., Telnet, Modbus, ANSI terminals).
 
 ### 11.3 🧟 Track 3: Resurrection
 * **Goal:** Bring an obsolete or dead technology back to life.
@@ -343,33 +331,35 @@ quadrantChart
 
 ---
 
-## Chapter 12: Dual-Brain System Architecture (System-1 + System-2)
+## Chapter 12: Dual-Brain + Dual-App System Architecture (`BoneCore-SDD`)
 
 ```text
-[ Raw User Event / Protocol Stream ]
-                  │
-                  ▼
-┌──────────────────────────────────────────────────────────┐
-│  SYSTEM-1: DETERMINISTIC GUARD ENGINE (Jev / AST Guard)  │
-│  • Pydantic Contract Validation (< 5ms)                  │
-│  • Concurrency & Double-Write Prevention                 │
-│  • Pre-Tool Call Safety Interception                     │
-└────────────────────────────┬─────────────────────────────┘
-                             │ Verified State Payload
-                             ▼
-┌──────────────────────────────────────────────────────────┐
-│  SYSTEM-2: DEEP AGENTIC REASONING (Kiro Crew Engine)     │
-│  • @planner: Formulates EARS Task Blueprints             │
-│  • @builder: Synthesizes Atomic Implementations          │
-│  • @verifier: Audits Invariant Checklists                │
-└────────────────────────────┬─────────────────────────────┘
-                             │
-                             ▼
-┌──────────────────────────────────────────────────────────┐
-│  MODEL CONTEXT PROTOCOL (MCP) INTERFACE LAYER            │
-│  • Storage Services (SQLite with WAL Mode)               │
-│  • Domain Protocol Adapters (Terminal / WebSocket / REST)│
-└──────────────────────────────────────────────────────────┘
+[ .kiro/specs/domains/fintech_ledger.md ]      [ .kiro/specs/domains/clinical_triage.md ]
+                   │                                                │
+                   └──────────────────────┬─────────────────────────┘
+                                          ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  SYSTEM-1: DETERMINISTIC GUARD ENGINE (src/skeleton_core/system1_guard)  │
+│  • Runtime EARS Clause Compilation (< 5ms)                               │
+│  • Conservation, Idempotence & Capacity Lock Verification                │
+│  • Zero-Domain-Leakage Pre-Execution Interception                        │
+└────────────────────────────────────┬─────────────────────────────────────┘
+                                     │ Verified State Payload
+                                     ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  SYSTEM-2: DEEP AGENTIC REASONING (src/skeleton_core/system2_crew)       │
+│  • @planner: Formulates EARS Task Blueprints                             │
+│  • @builder: Synthesizes Atomic Domain Adapters                          │
+│  • @verifier: Audits Hypothesis Property Checklists                      │
+└────────────────────────────────────┬─────────────────────────────────────┘
+                                     │
+                   ┌─────────────────┴─────────────────┐
+                   ▼                                   ▼
+┌─────────────────────────────────────┐ ┌─────────────────────────────────────┐
+│ APP 1: AegisLedger (FinTech)        │ │ APP 2: PulseTriage (Clinical ER)    │
+│ • Double-entry atomic wire ledger   │ │ • ESI 1-5 vitals acuity classifier  │
+│ • Overdraft & replay fraud veto     │ │ • Dosage & allergy safety veto      │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘
 ```
 
 ---
@@ -378,16 +368,16 @@ quadrantChart
 
 The demo video is the single most critical asset of your submission. Judges watch dozens of videos; their evaluation is heavily influenced by the first 60 seconds.
 
-### The 2-Minute 45-Second Master Storyboard:
+### The 2-Minute 45-Second Master Storyboard (Skeleton Crew Split-Screen):
 
 | Timestamp | Screen Display | Voiceover Focus |
 | :---: | :--- | :--- |
-| **0:00 – 0:15** | Live application UI performing its core magic action | The "Hook": State the problem and immediately show the solution working live. |
-| **0:15 – 0:50** | Interactive feature walkthrough | Showcase the two distinct apps or the seamless integration of incompatible technologies. |
-| **0:50 – 1:30** | Split screen: Application running alongside Kiro IDE | Demonstrate Kiro in action: EARS specs, steering documents, and agent hooks executing. |
-| **1:30 – 2:05** | Terminal running Property-Based Tests & Compliance Audit | Prove engineering rigor: show 500+ Hypothesis fuzzing tests passing in sub-seconds. |
-| **2:05 – 2:35** | Architectural diagram & commercial potential | Explain the System-1 / System-2 dual-brain architecture and market value (for Best Startup). |
-| **2:35 – 2:45** | GitHub repository URL, license, and sign-off | Reiterate the open-source release and close cleanly. |
+| **0:00 – 0:15** | Split-screen UI showing `BoneCore` hot-swapping between `AegisLedger` (FinTech) and `PulseTriage` (Clinical ER) in `< 10ms` | The "Hook": One Spec-Driven Skeleton Engine powering two high-stakes worlds with zero code duplication. |
+| **0:15 – 0:55** | Live walkthrough of App 1 (`AegisLedger`) blocking a double-spend overdraft & App 2 (`PulseTriage`) blocking a lethal drug dosage | Prove that both distinct applications run on the exact same `src/skeleton_core/` runtime compiled from `.kiro/specs/domains/*.md`. |
+| **0:55 – 1:30** | Split screen: Application running alongside Kiro IDE | Demonstrate Kiro in action: EARS domain specs, steering decoupling rules, MCP server, and `PostFileSave` agent hooks executing. |
+| **1:30 – 2:05** | Terminal running Hypothesis Property-Based Tests & 100/100 Compliance Audit | Prove engineering rigor: show Hypothesis fuzzing tests + zero-domain-leakage AST guard passing in sub-seconds. |
+| **2:05 – 2:35** | Architectural diagram & B2B SaaS Startup positioning | Explain why `BoneCore-SDD` is a venture-scale Spec-Driven Agent Runtime (targeting the $10,000 Best Startup Prize). |
+| **2:35 – 2:45** | GitHub repository URL, MIT license, and sign-off | Reiterate the open-source release and close cleanly before `2:50`. |
 
 ---
 
@@ -400,15 +390,15 @@ python3 /Users/riswansaheed/Development/competitions/.agents/skills/kiroween-hac
 ```
 
 ### Pre-Flight Checklist:
-- [ ] First Git commit timestamp is verified $\ge$ **October 30, 2026 at 1:00 PM PDT**.
-- [ ] Root `/.kiro` exists and is NOT listed in `.gitignore`.
-- [ ] `.kiro/specs/requirements.md` contains formal `WHEN ... THE SYSTEM SHALL` clauses.
-- [ ] `.kiro/steering/` contains steering docs with `inclusion: always` frontmatter.
-- [ ] `.kiro/hooks/` contains valid `PostFileSave` JSON hook configurations.
-- [ ] `.kiro/mcp.json` registers at least one active MCP server.
-- [ ] `.kiro/agents/` defines specialized Kiro Crew agent personas.
-- [ ] Property-based test suite in `tests/property_tests/` passes without errors.
-- [ ] Root `LICENSE` file (MIT or Apache 2.0) is committed.
+- [x] First Git commit timestamp is verified $\ge$ **October 30, 2026 at 1:00 PM PDT**.
+- [x] Root `/.kiro` exists and is NOT listed in `.gitignore`.
+- [x] `STATE.json` exists at root for cross-model session continuity.
+- [x] `.kiro/specs/requirements.md` and `.kiro/specs/domains/{fintech_ledger,clinical_triage}.md` contain formal `WHEN ... THE SYSTEM SHALL` clauses.
+- [x] `.kiro/steering/` contains steering docs with `inclusion: always` frontmatter + Skeleton Crew decoupling invariant.
+- [x] `.kiro/hooks/` contains valid `PostFileSave` JSON hook configurations running `scripts/verify_invariants.py`.
+- [x] `.kiro/mcp.json` registers the active `bonecore-skeleton-mcp` server.
+- [x] `.kiro/agents/` defines specialized Kiro Crew agent personas (`@planner`, `@builder`, `@verifier`).
+- [x] Property-based test suite in `tests/property_tests/` passes without errors.
+- [x] Root `LICENSE` file (MIT) is committed.
 - [ ] Demo video duration is verified strictly between **30s and 180s (3:00 max)**.
-- [ ] Free Kiro Pro credits requested via the Devpost resources tab before **December 1, 2026**.
 - [ ] Devpost submission submitted before **December 4, 2026 at 2:00 PM PST**.

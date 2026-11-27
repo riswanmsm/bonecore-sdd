@@ -5,11 +5,11 @@ inclusion: always
 # Global Project Steering & Engineering Standards
 
 ## 1. Non-Negotiable Invariants
-- Code generated must be clean, typed, and accompanied by property-based assertions.
-- The `.kiro` directory must remain pristine and never added to `.gitignore`.
-- Every external tool invocation must pass through deterministic schema validation.
-- Concurrency operations must guarantee zero deadlocks and zero double-booking/double-writes.
+- All generated code must be strictly typed, deterministic, and backed by Hypothesis property-based assertions.
+- The root `.kiro/` directory must remain tracked in Git and never added to `.gitignore`.
+- Every state mutation must pass through `System-1` deterministic invariant gating prior to execution.
+- Concurrency operations must guarantee zero deadlocks and zero double-allocations.
 
-## 2. Formatting & Documentation Standards
-- Python code: PEP 8, strict type hints, docstrings with complexity notes.
-- Frontend code: Tailwind CSS, semantic HTML, accessible ARIA attributes.
+## 2. Model-Agnostic Execution
+- Update `STATE.json` at the end of every work session.
+- Always run `audit_kiroween_compliance.py` and `pytest` before marking any milestone complete.

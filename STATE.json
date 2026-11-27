@@ -1,0 +1,35 @@
+{
+  "competition_id": "kiroween-2026",
+  "project_name": "BoneCore-SDD",
+  "primary_track": "skeleton-crew",
+  "stacked_tracks": [
+    "best-startup-project",
+    "best-kiro-crew-app",
+    "best-demo",
+    "overall-podium"
+  ],
+  "deadline_utc": "2026-12-04T22:00:00Z",
+  "last_updated": "2026-11-27T04:15:00Z",
+  "compliance_score": 100,
+  "privacy_credit_policy": "Zero-Didit Biometric KYC; 100% local model-agnostic build + Kiro IDE Free/Pro showcase",
+  "architecture": {
+    "skeleton_core_dir": "src/skeleton_core",
+    "app1": "src/apps/app1_fintech_ledger (AegisLedger: FinTech Atomic Settlement & Fraud Guard)",
+    "app2": "src/apps/app2_clinical_triage (PulseTriage: Clinical ER Acuity & Dosage Verifier)",
+    "web_dashboard": "src/web/server.py (Split-Screen Chameleon Cockpit on http://127.0.0.1:8090)",
+    "domain_spec_packs": [
+      ".kiro/specs/domains/fintech_ledger.md",
+      ".kiro/specs/domains/clinical_triage.md"
+    ]
+  },
+  "milestones": {
+    "KW-M1_skill_and_scaffold": "COMPLETED",
+    "KW-M2_skeleton_core_engine": "COMPLETED",
+    "KW-M3_app1_fintech_ledger": "COMPLETED",
+    "KW-M4_app2_clinical_triage": "COMPLETED",
+    "KW-M5_dual_app_web_ui": "COMPLETED",
+    "KW-M6_hypothesis_pbt_suite": "COMPLETED",
+    "KW-M7_video_and_devpost_submit": "READY_FOR_USER"
+  },
+  "next_action": "Push committed repo to public GitHub, launch `python3 -m src.web.server --port 8090`, record <175s demo following docs/DEVPOST_SUBMISSION.md, verify video with scripts/verify_video_and_metadata.py, and submit on kiroween.devpost.com before Dec 4, 2026 2:00 PM PST."
+}

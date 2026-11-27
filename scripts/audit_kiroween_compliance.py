@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """
-Kiroween Hackathon Compliance & Rubric Auditor (Deterministic Guardrail)
-=======================================================================
-Validates that a project repository complies with all official Kiroween 2026 rules
-and provides a 100-point rubric breakdown across Kiro tooling and competition criteria.
+Kiroween Hackathon Compliance & Skeleton Crew Rubric Auditor (Deterministic Guardrail)
+======================================================================================
+Validates that a project repository complies with all official Kiroween 2026 rules,
+enforces cross-model continuity (STATE.json), and provides a 100-point rubric breakdown
+tailored for our Skeleton Crew (`BoneCore`) + Best Startup + Best Kiro Crew strategy.
 
 Non-Negotiable Guardrails Verified:
 1. First git commit timestamp >= 2026-10-30T13:00:00-07:00 (No pre-existing repos)
 2. .kiro directory exists at repo root and is NOT in .gitignore
 3. All core .kiro artifacts present and syntactically valid:
-   - .kiro/specs/ (EARS syntax: WHEN... THE SYSTEM SHALL)
-   - .kiro/steering/ (YAML frontmatter inclusion: always)
+   - .kiro/specs/ (EARS syntax: WHEN... THE SYSTEM SHALL + Skeleton Crew domain packs)
+   - .kiro/steering/ (YAML frontmatter inclusion: always + decoupling rules)
    - .kiro/hooks/ (Valid triggers: PostFileSave/PreToolCall)
    - .kiro/mcp.json (Configured MCP servers)
-   - .kiro/agents/ (Custom multi-agent definitions)
-4. Open-source license present at root
+   - .kiro/agents/ (Custom Kiro Crew multi-agent definitions: planner, builder, verifier)
+4. Open-source license present at root + STATE.json cross-model continuity file
 5. Property-based tests exist (Hypothesis/invariant testing)
-6. Video & demo metadata readiness
+6. Skeleton Crew Zero-Leakage Invariant: src/skeleton_core/ must never import src/apps/
 
 Usage:
   python3 audit_kiroween_compliance.py --repo /path/to/project
@@ -28,7 +29,7 @@ import sys
 import json
 import re
 import subprocess
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from pathlib import Path
 import argparse
 
@@ -36,12 +37,14 @@ import argparse
 OFFICIAL_START_UTC = datetime(2026, 10, 30, 20, 0, 0, tzinfo=timezone.utc)
 OFFICIAL_DEADLINE_UTC = datetime(2026, 12, 4, 22, 0, 0, tzinfo=timezone.utc)
 
+
 class KiroweenAuditor:
     def __init__(self, repo_dir: str):
         self.repo_path = Path(repo_dir).resolve()
         self.results = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "repo_dir": str(self.repo_path),
+            "track": "skeleton-crew",
             "disqualification_risk": False,
             "disqualification_reasons": [],
             "scores": {
@@ -55,6 +58,11 @@ class KiroweenAuditor:
             },
             "max_score": 100,
             "total_score": 0,
+            "skeleton_crew_readiness": {
+                "domain_spec_packs": 0,
+                "core_decoupled": True,
+                "dual_apps_detected": 0,
+            },
             "checklist": {},
             "recommendations": []
         }
@@ -74,6 +82,7 @@ class KiroweenAuditor:
         self._check_kiro_agents()
         self._check_property_tests()
         self._check_repo_hygiene()
+        self._check_skeleton_crew_architecture()
 
         self.results["total_score"] = sum(self.results["scores"].values())
         return self.results
@@ -88,7 +97,6 @@ class KiroweenAuditor:
             return
 
         try:
-            # Get earliest commit timestamp
             res = subprocess.run(
                 ["git", "-C", str(self.repo_path), "log", "--reverse", "--pretty=format:%cI", "-n", "1"],
                 capture_output=True, text=True, check=True
@@ -100,7 +108,10 @@ class KiroweenAuditor:
 
                 if first_commit_utc < OFFICIAL_START_UTC:
                     self.results["disqualification_risk"] = True
-                    reason = f"First git commit ({first_commit_str}) is before the official hackathon start ({OFFICIAL_START_UTC.isoformat()}). Submissions must be brand new!"
+                    reason = (
+                        f"First git commit ({first_commit_str}) is before the official hackathon start "
+                        f"({OFFICIAL_START_UTC.isoformat()}). Submissions must be brand new!"
+                    )
                     self.results["disqualification_reasons"].append(reason)
                     self.results["checklist"]["git_start_date"] = {"status": "FAIL", "details": reason}
                 else:
@@ -127,7 +138,6 @@ class KiroweenAuditor:
 
         if gitignore.exists():
             content = gitignore.read_text(encoding="utf-8", errors="ignore")
-            # Check if .kiro or /.kiro is ignored
             if re.search(r"^\s*\.?\/?\.kiro\/?\s*$", content, re.MULTILINE):
                 self.results["disqualification_risk"] = True
                 reason = ".kiro is listed in .gitignore! The .kiro directory MUST be committed to your public GitHub repo."
@@ -146,11 +156,11 @@ class KiroweenAuditor:
         req_file = specs_dir / "requirements.md"
         design_file = specs_dir / "design.md"
         tasks_file = specs_dir / "tasks.md"
+        domains_dir = specs_dir / "domains"
 
         if req_file.exists():
             pts += 8
             content = req_file.read_text(encoding="utf-8", errors="ignore")
-            # Check EARS syntax: WHEN ... THE SYSTEM SHALL
             ears_matches = re.findall(r"\bWHEN\b.+?\bTHE SYSTEM SHALL\b", content, re.IGNORECASE)
             if ears_matches:
                 pts += 4
@@ -172,6 +182,16 @@ class KiroweenAuditor:
             details.append("tasks.md present")
         else:
             details.append("Missing .kiro/specs/tasks.md")
+
+        if domains_dir.exists():
+            domain_files = list(domains_dir.glob("*.md")) + list(domains_dir.glob("*.json"))
+            self.results["skeleton_crew_readiness"]["domain_spec_packs"] = len(domain_files)
+            if len(domain_files) >= 2:
+                details.append(f"{len(domain_files)} Skeleton Crew domain spec packs found")
+            else:
+                self.results["recommendations"].append(
+                    "Add at least 2 domain spec packs in .kiro/specs/domains/ (e.g. fintech_ledger.md & clinical_triage.md) for Skeleton Crew."
+                )
 
         self.results["scores"]["specs_ears"] = pts
         self.results["checklist"]["specs_ears"] = {
@@ -309,7 +329,7 @@ class KiroweenAuditor:
                     pts += 7
                     details.append(f"Found {len(agent_files)} agent config(s), {valid_agents} valid definitions")
                 else:
-                    details.append(f"Agent configs present but incomplete schemas")
+                    details.append("Agent configs present but incomplete schemas")
             else:
                 details.append("Empty .kiro/agents/ directory")
         else:
@@ -387,6 +407,12 @@ class KiroweenAuditor:
         else:
             details.append("Missing README.md")
 
+        state_file = self.repo_path / "STATE.json"
+        if state_file.exists():
+            details.append("STATE.json present (cross-model continuity active)")
+        else:
+            self.results["recommendations"].append("Create STATE.json at root for model-agnostic session continuity.")
+
         self.results["scores"]["repo_hygiene"] = pts
         self.results["checklist"]["repo_hygiene"] = {
             "score": pts,
@@ -395,11 +421,29 @@ class KiroweenAuditor:
             "details": "; ".join(details)
         }
 
+    def _check_skeleton_crew_architecture(self):
+        skeleton_dir = self.repo_path / "src" / "skeleton_core"
+        apps_dir = self.repo_path / "src" / "apps"
+
+        if skeleton_dir.exists():
+            for py_file in skeleton_dir.rglob("*.py"):
+                txt = py_file.read_text(encoding="utf-8", errors="ignore")
+                if re.search(r"\b(from|import)\s+src\.apps\b", txt):
+                    self.results["skeleton_crew_readiness"]["core_decoupled"] = False
+                    self.results["recommendations"].append(
+                        f"Decoupling violation in {py_file.name}: src/skeleton_core must never import from src/apps."
+                    )
+
+        if apps_dir.exists():
+            app_subdirs = [d for d in apps_dir.iterdir() if d.is_dir() and not d.name.startswith("__")]
+            self.results["skeleton_crew_readiness"]["dual_apps_detected"] = len(app_subdirs)
+
     def print_report(self):
         print("=" * 76)
-        print("  🎃 KIROWEEN 2026 COMPLIANCE & RUBRIC AUDITOR")
+        print("  🎃 KIROWEEN 2026 COMPLIANCE & SKELETON CREW AUDITOR")
         print("=" * 76)
         print(f"Target Directory: {self.repo_path}")
+        print(f"Locked Track:     💀 Skeleton Crew (BoneCore Dual-App Engine)")
         print(f"Audit Timestamp:  {self.results['timestamp']}")
         print("-" * 76)
 
@@ -420,15 +464,22 @@ class KiroweenAuditor:
             else:
                 print(f"{cat:<32} | {'-':<8} | {'-':<5} | {data['status']}")
 
+        print("-" * 76)
+        sc = self.results["skeleton_crew_readiness"]
+        print(
+            f"💀 Skeleton Crew Readiness: Domain Spec Packs={sc['domain_spec_packs']} | "
+            f"Dual Apps={sc['dual_apps_detected']} | Core Decoupled={sc['core_decoupled']}"
+        )
         print("=" * 76)
         print(f"TOTAL COMPLIANCE SCORE: {self.results['total_score']} / {self.results['max_score']}")
         print("=" * 76)
 
         if self.results["recommendations"]:
-            print("\n💡 ACTIONABLE REMEDIATIONS:")
+            print("\n💡 ACTIONABLE REMEDIATIONS / NEXT STEPS:")
             for idx, rec in enumerate(self.results["recommendations"], 1):
                 print(f"  {idx}. {rec}")
             print()
+
 
 def main():
     parser = argparse.ArgumentParser(description="Audit Kiroween 2026 Repository Compliance")
@@ -447,6 +498,7 @@ def main():
     if results["disqualification_risk"]:
         sys.exit(1)
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main()
