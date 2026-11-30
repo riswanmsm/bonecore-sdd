@@ -147,6 +147,43 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   button.btn-safe { border-left: 3px solid var(--green); }
   button.btn-veto { border-left: 3px solid var(--red); }
   button.btn-swap { background: linear-gradient(135deg, rgba(255,122,24,0.18), rgba(155,109,255,0.18)); border-color: var(--accent-purple); }
+  button.btn-scare { background: linear-gradient(135deg, rgba(239,68,68,0.22), rgba(255,122,24,0.18)); border-color: var(--red); text-align: center; }
+  button.btn-ghost-reset { border-color: var(--border); text-align: center; color: var(--muted); }
+  @keyframes ghostFloat {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-5px) rotate(2deg); }
+  }
+  @keyframes haloPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,122,24,0.55); border-color: var(--accent-orange); }
+    50% { box-shadow: 0 0 0 7px rgba(255,122,24,0); border-color: #ffd166; }
+  }
+  .ghost-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    background: linear-gradient(90deg, rgba(155,109,255,0.12), rgba(255,122,24,0.08));
+    border: 1px solid rgba(155,109,255,0.45); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+  }
+  .ghost-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 280px; }
+  .ghost-avatar {
+    font-size: 2rem; line-height: 1; animation: ghostFloat 2.8s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(155,109,255,0.55));
+  }
+  .ghost-speech strong { color: #ffd166; font-size: 0.9rem; }
+  .ghost-speech p { color: var(--text); font-size: 0.85rem; margin-top: 3px; line-height: 1.35; }
+  .ghost-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tour-pill {
+    font-size: 0.76rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,209,102,0.14); border: 1px solid rgba(255,209,102,0.45); color: #ffd166;
+  }
+  button.tap-next { position: relative; animation: haloPulse 1.6s infinite; background: #1c2438; }
+  .tap-badge {
+    display: none; position: absolute; top: -9px; right: 8px; background: var(--accent-orange);
+    color: #090b10; font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+  }
+  button.tap-next .tap-badge { display: inline-block; }
+  .quip-banner {
+    background: rgba(155,109,255,0.12); border-left: 3px solid var(--accent-purple);
+    padding: 8px 10px; border-radius: 6px; margin-top: 6px; color: #e9d5ff; font-size: 0.8rem;
+  }
   .drawer { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
   .log-box {
     background: #06080d; border: 1px solid var(--border); border-radius: 8px;
@@ -168,7 +205,23 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <span id="active-domain-badge" class="badge orange">Active Spec: loading...</span>
       <span id="hotswap-badge" class="badge purple">Hot-Swap: 0.00ms</span>
       <span id="chain-badge" class="badge ok">WAL Chain: VERIFIED</span>
-      <button class="btn-swap" onclick="hotSwapNext()">⚡ Hot-Swap Spec Pack</button>
+      <button id="btn-hotswap" class="btn-swap" onclick="hotSwapNext()"><span class="tap-badge">TAP NEXT 👉</span>⚡ Hot-Swap Spec Pack</button>
+    </div>
+  </div>
+
+  <!-- SPEC-TER: THE GUIDING GHOST -->
+  <div class="ghost-bar">
+    <div class="ghost-left">
+      <div class="ghost-avatar" aria-hidden="true">👻</div>
+      <div class="ghost-speech">
+        <strong>Spec-ter (Your Guiding Ghost): <span id="tour-step-label">Ready to Haunt!</span></strong>
+        <p id="ghost-bubble">Boo! I guard both banks and ER wards using one Kiro EARS skeleton. Follow the glowing <strong>TAP NEXT 👉</strong> button to see me work!</p>
+      </div>
+    </div>
+    <div class="ghost-actions">
+      <span id="tour-pill" class="tour-pill">Guided Haunt: Step 1 / 4</span>
+      <button class="btn-scare" onclick="scareMe()">👻 Scare Me (Random Attack)</button>
+      <button class="btn-ghost-reset" onclick="resetTour()">↺ Reset Tour</button>
     </div>
   </div>
 
@@ -181,16 +234,18 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       </div>
       <div class="metrics" id="fintech-metrics"></div>
       <div class="btn-group">
-        <button class="btn-safe" onclick="sendWire('treasury_vault','merchant_alpha',1250000,'demo-wire-'+Date.now())">
+        <button id="btn-fin-valid" class="btn-safe" onclick="sendWire('treasury_vault','merchant_alpha',1250000,'demo-wire-'+Date.now(),'step1')">
+          <span class="tap-badge">TAP NEXT 👉</span>
           ✅ Valid $12,500 Wire<br><small style="color:var(--muted)">FIN-E01 & FIN-E02 Conservation</small>
         </button>
-        <button class="btn-veto" onclick="sendWire('treasury_vault','merchant_alpha',8500000,'vel-veto-'+Date.now())">
+        <button id="btn-fin-vel" class="btn-veto" onclick="sendWire('treasury_vault','merchant_alpha',8500000,'vel-veto-'+Date.now(),'step2')">
+          <span class="tap-badge">TAP NEXT 👉</span>
           🛡️ Trigger $85,000 Velocity Veto<br><small style="color:var(--muted)">Exceeds $50,000 FIN-E01 Limit</small>
         </button>
-        <button class="btn-veto" onclick="triggerReplay()">
+        <button id="btn-fin-replay" class="btn-veto" onclick="triggerReplay()">
           🔁 Trigger Double-Spend Replay<br><small style="color:var(--muted)">Duplicate Idempotency Key (FIN-IF01)</small>
         </button>
-        <button class="btn-veto" onclick="sendWire('vendor_beta','escrow_reserve',2500000,'overdraft-'+Date.now())">
+        <button id="btn-fin-overdraft" class="btn-veto" onclick="sendWire('vendor_beta','escrow_reserve',2500000,'overdraft-'+Date.now())">
           🚫 Attempt Account Overdraft<br><small style="color:var(--muted)">$25k from $10k vendor_beta (FIN-IF01)</small>
         </button>
       </div>
@@ -204,16 +259,17 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       </div>
       <div class="metrics" id="clinical-metrics"></div>
       <div class="btn-group">
-        <button class="btn-safe" onclick="sendTriage('ER-104',70,86,138,84,'epinephrine',1.0,[],true)">
+        <button id="btn-clin-valid" class="btn-safe" onclick="sendTriage('ER-104',70,86,138,84,'epinephrine',1.0,[],true)">
           ✅ Admit ESI-1 Critical + Epi<br><small style="color:var(--muted)">CLIN-E01 Acuity & ICU Bed Lock</small>
         </button>
-        <button class="btn-veto" onclick="sendTriage('ER-105',65,91,118,105,'morphine',40.0,[],false)">
+        <button id="btn-clin-morphine" class="btn-veto" onclick="sendTriage('ER-105',65,91,118,105,'morphine',40.0,[],false,'step4')">
+          <span class="tap-badge">TAP NEXT 👉</span>
           ☠️ Veto Lethal Morphine Dose<br><small style="color:var(--muted)">0.615 mg/kg &gt; 0.20 safe (CLIN-IF01)</small>
         </button>
-        <button class="btn-veto" onclick="sendTriage('ER-106',75,95,102,118,'amoxicillin',500.0,['penicillin'],false)">
+        <button id="btn-clin-allergy" class="btn-veto" onclick="sendTriage('ER-106',75,95,102,118,'amoxicillin',500.0,['penicillin'],false)">
           ⚠️ Veto Penicillin Cross-Allergy<br><small style="color:var(--muted)">Contraindication Guard (CLIN-IF01)</small>
         </button>
-        <button class="btn-veto" onclick="exhaustIcu()">
+        <button id="btn-clin-icu" class="btn-veto" onclick="exhaustIcu()">
           🛏️ Test ICU Bed Exhaustion<br><small style="color:var(--muted)">Zero Double-Booking Lock (CLIN-E02)</small>
         </button>
       </div>
@@ -240,6 +296,42 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 <script>
 let currentDomain = 'fintech_ledger';
 let lastReplayKey = 'replay-fixed-key-01';
+let tourStep = 1;
+
+const TOUR_GUIDE = {
+  1: { btn: 'btn-fin-valid', label: 'Step 1/4: Settle a clean FinTech wire', prompt: 'Tap "✅ Valid $12,500 Wire" first — let us move some ghost gold legally!' },
+  2: { btn: 'btn-fin-vel', label: 'Step 2/4: Try breaking the $50k EARS cap', prompt: 'Nice! Now tap "🛡️ Trigger $85,000 Velocity Veto" and watch System-1 slam the vault door.' },
+  3: { btn: 'btn-hotswap', label: 'Step 3/4: Hot-swap from Bank to ER in <5ms', prompt: 'Boom! Now tap "⚡ Hot-Swap Spec Pack" to morph this exact engine into a Clinical ER monitor.' },
+  4: { btn: 'btn-clin-morphine', label: 'Step 4/4: Catch a lethal ER overdose', prompt: 'Zero code changed! Tap "☠️ Veto Lethal Morphine Dose" to save the patient via CLIN-IF01.' },
+  5: { btn: null, label: 'Tour Complete! Try "👻 Scare Me"', prompt: 'Haunt tour complete! Both worlds share one zero-leakage BoneCore. Tap "👻 Scare Me" or any button to play!' }
+};
+
+const GHOST_QUIPS = {
+  'APPROVED': '👻 Smooth operator! EARS invariants passed and the SHA-256 chain just grew another bone.',
+  'VELOCITY_LIMIT_EXCEEDED_VETO': '👻 Nice try, Phantom Whale! Trying to wire $85k past a $50k FIN-E01 cap? Not in my haunted ledger!',
+  'IDEMPOTENCY_REPLAY_VETO': '👻 Déjà boo! You already sent that idempotency key — double-spending stays six feet under.',
+  'OVERDRAFT_CONSERVATION_VETO': '👻 Empty pockets detected! You cannot conjure gold out of thin air — conservation law holds!',
+  'LETHAL_DOSAGE_VETO': '👻 WHOA, Dr. Frankenstein! 40mg of morphine for a 65kg patient?! My System-1 guard just saved a life.',
+  'CLINICAL_CONTRAINDICATION_VETO': '👻 Anaphylaxis alert! Amoxicillin on a penicillin allergy? Prescribe that to a ghost, not a human!',
+  'ICU_CAPACITY_EXHAUSTED_VETO': '👻 Full house in the ICU! Zero double-booking allowed — even ghosts have to wait in triage.'
+};
+
+function updateTourSpotlight() {
+  document.querySelectorAll('button.tap-next').forEach(el => el.classList.remove('tap-next'));
+  const stepCfg = TOUR_GUIDE[tourStep] || TOUR_GUIDE[5];
+  document.getElementById('tour-pill').textContent = tourStep <= 4 ? `Guided Haunt: Step ${tourStep} / 4` : 'Guided Haunt: Complete 🎉';
+  document.getElementById('tour-step-label').textContent = stepCfg.label;
+  if (stepCfg.btn) {
+    const target = document.getElementById(stepCfg.btn);
+    if (target) target.classList.add('tap-next');
+  }
+}
+
+function resetTour() {
+  tourStep = 1;
+  document.getElementById('ghost-bubble').innerHTML = TOUR_GUIDE[1].prompt;
+  updateTourSpotlight();
+}
 
 async function api(path, payload) {
   const opts = payload ? {
@@ -251,7 +343,7 @@ async function api(path, payload) {
   return await res.json();
 }
 
-function render(state) {
+function render(state, overrideGhostText) {
   const eng = state.engine_status;
   const fin = state.fintech_state;
   const clin = state.clinical_state;
@@ -278,13 +370,19 @@ function render(state) {
     const ex = state.last_execution;
     const v = ex.verdict;
     const c = ex.crew_trace;
+    const quip = GHOST_QUIPS[v.code] || '👻 EARS invariant evaluated!';
     document.getElementById('crew-trace-box').innerHTML = `
       <div><span class="verdict-pill ${v.allowed ? 'verdict-pass':'verdict-fail'}">${v.code}</span> (${v.latency_ms} ms) — ${ex.app_name}</div>
+      <div class="quip-banner">${quip}</div>
       <div style="margin-top:6px;color:#cbd5e1">${v.reason}</div>
       <div style="margin-top:8px;color:#93a4c3"><strong>@planner EARS:</strong> ${c.planner_clauses.join(', ')}</div>
       <div style="color:#93a4c3"><strong>@builder:</strong> ${c.builder_plan}</div>
       <div style="color:#93a4c3"><strong>@verifier:</strong> ${c.verifier_status}</div>
     `;
+    const nextHint = tourStep <= 4 ? ` Next: ${TOUR_GUIDE[tourStep].prompt}` : '';
+    document.getElementById('ghost-bubble').textContent = overrideGhostText || `${quip}${nextHint}`;
+  } else if (overrideGhostText) {
+    document.getElementById('ghost-bubble').textContent = overrideGhostText;
   }
 
   const events = eng.recent_events || [];
@@ -295,33 +393,48 @@ function render(state) {
       <div style="color:#64748b;font-size:0.72rem">sha256: ${ev.record_hash.slice(0,28)}...</div>
     </div>
   `).join('') : 'No audit blocks recorded yet.';
+
+  updateTourSpotlight();
 }
 
 async function refresh() { render(await api('/api/state')); }
 async function hotSwapNext() {
   const next = currentDomain === 'fintech_ledger' ? 'clinical_triage' : 'fintech_ledger';
   const res = await api('/api/hotswap', {domain_id: next});
-  render(res.state);
+  if (tourStep === 3) tourStep = 4;
+  render(res.state, `👻 Shifted shapes in ${res.hotswap_ms} ms to ${res.app_name}! ${TOUR_GUIDE[tourStep].prompt}`);
 }
-async function sendWire(sender, receiver, amount_cents, idempotency_key) {
+async function sendWire(sender, receiver, amount_cents, idempotency_key, tourTag) {
   const res = await api('/api/fintech/transfer', {sender, receiver, amount_cents, idempotency_key});
+  if (tourTag === 'step1' && tourStep === 1) tourStep = 2;
+  if (tourTag === 'step2' && tourStep === 2) tourStep = 3;
   render(res.state);
 }
 async function triggerReplay() {
   await sendWire('treasury_vault', 'merchant_alpha', 250000, lastReplayKey);
   await sendWire('treasury_vault', 'merchant_alpha', 250000, lastReplayKey);
 }
-async function sendTriage(patient_id, weight_kg, spo2_pct, heart_rate_bpm, systolic_bp, medication, dose_mg, allergies, request_icu_bed) {
+async function sendTriage(patient_id, weight_kg, spo2_pct, heart_rate_bpm, systolic_bp, medication, dose_mg, allergies, request_icu_bed, tourTag) {
   const res = await api('/api/clinical/triage', {
     patient_id, weight_kg, spo2_pct, heart_rate_bpm, systolic_bp,
     medication, dose_mg, allergies, request_icu_bed
   });
+  if (tourTag === 'step4' && tourStep === 4) tourStep = 5;
   render(res.state);
 }
 async function exhaustIcu() {
   for (let i = 0; i < 4; i++) {
     await sendTriage('ER-BURST-' + i, 70, 85, 145, 82, 'epinephrine', 1.0, [], true);
   }
+}
+async function scareMe() {
+  const scares = [
+    () => sendWire('treasury_vault', 'merchant_alpha', 8500000, 'scare-vel-' + Date.now()),
+    () => sendWire('vendor_beta', 'escrow_reserve', 2500000, 'scare-ovd-' + Date.now()),
+    () => sendTriage('ER-SCARE-1', 65, 91, 118, 105, 'morphine', 40.0, [], false),
+    () => sendTriage('ER-SCARE-2', 75, 95, 102, 118, 'amoxicillin', 500.0, ['penicillin'], false)
+  ];
+  await scares[Math.floor(Math.random() * scares.length)]();
 }
 refresh();
 </script>

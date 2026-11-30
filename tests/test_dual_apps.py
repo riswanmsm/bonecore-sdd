@@ -15,12 +15,16 @@ import json
 import re
 import unittest
 from pathlib import Path
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from create_domain_pack import generate_domain_spec_markdown  # noqa: E402
 from src.apps.app1_fintech_ledger.ledger_service import AegisLedgerApp
 from src.apps.app2_clinical_triage.triage_service import PulseTriageApp
+from src.skeleton_core.ears_compiler import EARSCompiler
 from src.skeleton_core.engine import BoneCoreEngine
 from src.skeleton_core.mcp_server import BoneCoreMCPServer
-from src.web.server import BoneCorePortal
+from src.web.server import BoneCorePortal, DASHBOARD_HTML
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -138,6 +142,25 @@ class TestDualAppsAndSkeletonCore(unittest.TestCase):
         )
         self.assertTrue(clin_res["execution"]["verdict"]["allowed"])
         self.assertEqual(clin_res["state"]["engine_status"]["audit_chain"]["valid"], True)
+
+    def test_specter_guiding_ghost_ux_present_in_dashboard(self):
+        self.assertIn("Spec-ter", DASHBOARD_HTML)
+        self.assertIn("tap-next", DASHBOARD_HTML)
+        self.assertIn("scareMe()", DASHBOARD_HTML)
+        self.assertIn("Dr. Frankenstein", DASHBOARD_HTML)
+
+    def test_open_source_domain_pack_generator_compiles(self):
+        md = generate_domain_spec_markdown(
+            domain_id="supply_chain",
+            app_name="VaultChain Guard",
+            resource_unit="PALLETS",
+            max_single_tx_limit=500,
+        )
+        pack = EARSCompiler().compile_text(md, source_path="supply_chain.md")
+        self.assertEqual(pack.domain_id, "supply_chain")
+        self.assertEqual(pack.app_name, "VaultChain Guard")
+        self.assertEqual(pack.max_single_tx_limit, 500)
+        self.assertEqual(len(pack.clauses), 3)
 
 
 if __name__ == "__main__":
