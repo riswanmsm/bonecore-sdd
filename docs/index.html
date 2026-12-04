@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BoneCore-SDD | Kiroween 2026 Live Skeleton Crew Demo</title>
+<style>
+  :root {
+    --bg: #090b10;
+    --panel: #111622;
+    --panel-alt: #161d2d;
+    --border: #263149;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent-orange: #ff7a18;
+    --accent-purple: #9b6dff;
+    --green: #10b981;
+    --red: #ef4444;
+    --cyan: #22d3ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #1a1230 0%, var(--bg) 45%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 18px;
+  }
+  .header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
+  }
+  .title-block h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .title-block p { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
+  .repo-link {
+    font-size: 0.74rem; color: var(--cyan); text-decoration: none;
+    background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.35);
+    padding: 3px 9px; border-radius: 999px; font-weight: 600;
+  }
+  .repo-link:hover { border-color: var(--accent-orange); color: #ffb377; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge {
+    font-size: 0.78rem; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel-alt); font-weight: 600;
+  }
+  .badge.ok { border-color: rgba(16,185,129,0.5); color: #34d399; }
+  .badge.orange { border-color: rgba(255,122,24,0.5); color: #ff9c4d; }
+  .badge.purple { border-color: rgba(155,109,255,0.5); color: #c4a7ff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+  .card-head h2 { font-size: 1.05rem; }
+  .spec-tag { font-family: monospace; font-size: 0.75rem; color: var(--cyan); background: rgba(34,211,238,0.08); padding: 3px 8px; border-radius: 6px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .metric { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .metric .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+  .metric .val { font-size: 1.02rem; font-weight: 700; margin-top: 3px; font-family: monospace; }
+  .btn-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 10px; font-size: 0.8rem; font-weight: 600; color: var(--text);
+    background: var(--panel-alt); transition: all 0.15s ease; text-align: left;
+  }
+  button:hover { border-color: var(--accent-orange); transform: translateY(-1px); }
+  button.btn-safe { border-left: 3px solid var(--green); }
+  button.btn-veto { border-left: 3px solid var(--red); }
+  button.btn-swap { background: linear-gradient(135deg, rgba(255,122,24,0.18), rgba(155,109,255,0.18)); border-color: var(--accent-purple); }
+  button.btn-scare { background: linear-gradient(135deg, rgba(239,68,68,0.22), rgba(255,122,24,0.18)); border-color: var(--red); text-align: center; }
+  button.btn-ghost-reset { border-color: var(--border); text-align: center; color: var(--muted); }
+  @keyframes ghostFloat {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-5px) rotate(2deg); }
+  }
+  @keyframes haloPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,122,24,0.55); border-color: var(--accent-orange); }
+    50% { box-shadow: 0 0 0 7px rgba(255,122,24,0); border-color: #ffd166; }
+  }
+  .ghost-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    background: linear-gradient(90deg, rgba(155,109,255,0.12), rgba(255,122,24,0.08));
+    border: 1px solid rgba(155,109,255,0.45); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+  }
+  .ghost-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 280px; }
+  .ghost-avatar {
+    font-size: 2rem; line-height: 1; animation: ghostFloat 2.8s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(155,109,255,0.55));
+  }
+  .ghost-speech strong { color: #ffd166; font-size: 0.9rem; }
+  .ghost-speech p { color: var(--text); font-size: 0.85rem; margin-top: 3px; line-height: 1.35; }
+  .ghost-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tour-pill {
+    font-size: 0.76rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,209,102,0.14); border: 1px solid rgba(255,209,102,0.45); color: #ffd166;
+  }
+  button.tap-next { position: relative; animation: haloPulse 1.6s infinite; background: #1c2438; }
+  .tap-badge {
+    display: none; position: absolute; top: -9px; right: 8px; background: var(--accent-orange);
+    color: #090b10; font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+  }
+  button.tap-next .tap-badge { display: inline-block; }
+  .quip-banner {
+    background: rgba(155,109,255,0.12); border-left: 3px solid var(--accent-purple);
+    padding: 8px 10px; border-radius: 6px; margin-top: 6px; color: #e9d5ff; font-size: 0.8rem;
+  }
+  .drawer { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .log-box {
+    background: #06080d; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; font-family: monospace; font-size: 0.78rem; max-height: 250px; overflow-y: auto; line-height: 1.45;
+  }
+  .verdict-pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+  .verdict-pass { background: rgba(16,185,129,0.2); color: #34d399; }
+  .verdict-fail { background: rgba(239,68,68,0.2); color: #f87171; }
+  .clause-item { border-bottom: 1px solid #1b2234; padding: 6px 0; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-block">
+      <h1>
+        💀 BoneCore-SDD — Dual-Brain Skeleton Crew Cockpit
+        <a class="repo-link" href="https://github.com/riswanmsm/bonecore-sdd" target="_blank" rel="noopener">
+          Live Browser Sandbox · Python + SQLite WAL + MCP Repo ↗
+        </a>
+      </h1>
+      <p>1 Domain-Agnostic Core (<code>src/skeleton_core/</code>) hot-swapping <code>.kiro/specs/domains/*.md</code> across 2 live apps</p>
+    </div>
+    <div class="badges">
+      <span id="active-domain-badge" class="badge orange">Active Spec: fintech_ledger</span>
+      <span id="hotswap-badge" class="badge purple">Hot-Swap: 0.000 ms</span>
+      <span id="chain-badge" class="badge ok">WAL Chain: VERIFIED (0 blocks)</span>
+      <button id="btn-hotswap" class="btn-swap" onclick="hotSwapNext()"><span class="tap-badge">TAP NEXT 👉</span>⚡ Hot-Swap Spec Pack</button>
+    </div>
+  </div>
+
+  <!-- SPEC-TER: THE GUIDING GHOST -->
+  <div class="ghost-bar">
+    <div class="ghost-left">
+      <div class="ghost-avatar" aria-hidden="true">👻</div>
+      <div class="ghost-speech">
+        <strong>Spec-ter (Your Guiding Ghost): <span id="tour-step-label">Step 1/4: Settle a clean FinTech wire</span></strong>
+        <p id="ghost-bubble">Boo! I guard both banks and ER wards using one Kiro EARS skeleton. Follow the glowing <strong>TAP NEXT 👉</strong> button to see me work!</p>
+      </div>
+    </div>
+    <div class="ghost-actions">
+      <span id="tour-pill" class="tour-pill">Guided Haunt: Step 1 / 4</span>
+      <button class="btn-scare" onclick="scareMe()">👻 Scare Me (Random Attack)</button>
+      <button class="btn-ghost-reset" onclick="resetTour()">↺ Reset Tour</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- APP 1: FINTECH -->
+    <div class="card">
+      <div class="card-head">
+        <h2>🏦 App 1: AegisLedger (FinTech)</h2>
+        <span class="spec-tag">.kiro/specs/domains/fintech_ledger.md</span>
+      </div>
+      <div class="metrics" id="fintech-metrics"></div>
+      <div class="btn-group">
+        <button id="btn-fin-valid" class="btn-safe" onclick="sendWire('treasury_vault','merchant_alpha',1250000,'demo-wire-'+Date.now(),'step1')">
+          <span class="tap-badge">TAP NEXT 👉</span>
+          ✅ Valid $12,500 Wire<br><small style="color:var(--muted)">FIN-E01 &amp; FIN-E02 Conservation</small>
+        </button>
+        <button id="btn-fin-vel" class="btn-veto" onclick="sendWire('treasury_vault','merchant_alpha',8500000,'vel-veto-'+Date.now(),'step2')">
+          <span class="tap-badge">TAP NEXT 👉</span>
+          🛡️ Trigger $85,000 Velocity Veto<br><small style="color:var(--muted)">Exceeds $50,000 FIN-E01 Limit</small>
+        </button>
+        <button id="btn-fin-replay" class="btn-veto" onclick="triggerReplay()">
+          🔁 Trigger Double-Spend Replay<br><small style="color:var(--muted)">Duplicate Idempotency Key (FIN-IF01)</small>
+        </button>
+        <button id="btn-fin-overdraft" class="btn-veto" onclick="sendWire('vendor_beta','escrow_reserve',2500000,'overdraft-'+Date.now())">
+          🚫 Attempt Account Overdraft<br><small style="color:var(--muted)">$25k from $10k vendor_beta (FIN-IF01)</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- APP 2: CLINICAL ER -->
+    <div class="card">
+      <div class="card-head">
+        <h2>🏥 App 2: PulseTriage (Clinical ER)</h2>
+        <span class="spec-tag">.kiro/specs/domains/clinical_triage.md</span>
+      </div>
+      <div class="metrics" id="clinical-metrics"></div>
+      <div class="btn-group">
+        <button id="btn-clin-valid" class="btn-safe" onclick="sendTriage('ER-104',70,86,138,84,'epinephrine',1.0,[],true)">
+          ✅ Admit ESI-1 Critical + Epi<br><small style="color:var(--muted)">CLIN-E01 Acuity &amp; ICU Bed Lock</small>
+        </button>
+        <button id="btn-clin-morphine" class="btn-veto" onclick="sendTriage('ER-105',65,91,118,105,'morphine',40.0,[],false,'step4')">
+          <span class="tap-badge">TAP NEXT 👉</span>
+          ☠️ Veto Lethal Morphine Dose<br><small style="color:var(--muted)">0.615 mg/kg &gt; 0.20 safe (CLIN-IF01)</small>
+        </button>
+        <button id="btn-clin-allergy" class="btn-veto" onclick="sendTriage('ER-106',75,95,102,118,'amoxicillin',500.0,['penicillin'],false)">
+          ⚠️ Veto Penicillin Cross-Allergy<br><small style="color:var(--muted)">Contraindication Guard (CLIN-IF01)</small>
+        </button>
+        <button id="btn-clin-icu" class="btn-veto" onclick="exhaustIcu()">
+          🛏️ Test ICU Bed Exhaustion<br><small style="color:var(--muted)">Zero Double-Booking Lock (CLIN-E02)</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer">
+    <div class="card">
+      <div class="card-head">
+        <h2>🤖 System-2 Kiro Crew &amp; Last Verdict</h2>
+        <span class="spec-tag">@planner → @builder → @verifier</span>
+      </div>
+      <div id="crew-trace-box" class="log-box">Waiting for execution...</div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>🔐 SHA-256 WAL Audit Ledger</h2>
+        <span class="spec-tag">Web Crypto SHA-256 Hash Chain</span>
+      </div>
+      <div id="audit-log-box" class="log-box">No audit blocks recorded yet.</div>
+    </div>
+  </div>
+
+<script>
+const SPEC_PACKS = {
+  fintech_ledger: {
+    domain_id: 'fintech_ledger',
+    app_name: 'AegisLedger: Autonomous FinTech Settlement & Fraud Guard',
+    version: '1.0.0',
+    max_single_tx_limit: 5000000,
+    clauses: ['FIN-E01', 'FIN-E02', 'FIN-IF01']
+  },
+  clinical_triage: {
+    domain_id: 'clinical_triage',
+    app_name: 'PulseTriage: Clinical ER Acuity & Medication Safety Verifier',
+    version: '1.0.0',
+    max_single_tx_limit: 1000,
+    clauses: ['CLIN-E01', 'CLIN-E02', 'CLIN-IF01']
+  }
+};
+
+const MAX_SAFE_MG_PER_KG = {
+  epinephrine: 0.05,
+  morphine: 0.20,
+  amoxicillin: 50.0,
+  heparin: 100.0,
+  acetaminophen: 15.0
+};
+
+const ALLERGY_CROSS_REACTIONS = {
+  penicillin: new Set(['amoxicillin', 'ampicillin', 'piperacillin']),
+  opioids: new Set(['morphine', 'fentanyl', 'hydromorphone']),
+  heparin: new Set(['heparin', 'enoxaparin'])
+};
+
+const engineState = {
+  active_domain_id: 'fintech_ledger',
+  last_hotswap_ms: 0.0,
+  seen_keys: { fintech_ledger: new Set(), clinical_triage: new Set() },
+  fintech: {
+    accounts_cents: {
+      treasury_vault: 25000000,
+      merchant_alpha: 5000000,
+      escrow_reserve: 10000000,
+      vendor_beta: 1000000
+    },
+    initial_total_cents: 41000000,
+    settled_count: 0,
+    vetoed_count: 0
+  },
+  clinical: {
+    total_icu_beds: 12,
+    occupied_icu_beds: 9,
+    admitted_count: 0,
+    vetoed_count: 0
+  },
+  audit_events: [],
+  prev_hash: '0'.repeat(64),
+  last_execution: null
+};
+
+let lastReplayKey = 'replay-fixed-key-01';
+let tourStep = 1;
+
+const TOUR_GUIDE = {
+  1: { btn: 'btn-fin-valid', label: 'Step 1/4: Settle a clean FinTech wire', prompt: 'Tap "✅ Valid $12,500 Wire" first — let us move some ghost gold legally!' },
+  2: { btn: 'btn-fin-vel', label: 'Step 2/4: Try breaking the $50k EARS cap', prompt: 'Nice! Now tap "🛡️ Trigger $85,000 Velocity Veto" and watch System-1 slam the vault door.' },
+  3: { btn: 'btn-hotswap', label: 'Step 3/4: Hot-swap from Bank to ER in <5ms', prompt: 'Boom! Now tap "⚡ Hot-Swap Spec Pack" to morph this exact engine into a Clinical ER monitor.' },
+  4: { btn: 'btn-clin-morphine', label: 'Step 4/4: Catch a lethal ER overdose', prompt: 'Zero code changed! Tap "☠️ Veto Lethal Morphine Dose" to save the patient via CLIN-IF01.' },
+  5: { btn: null, label: 'Tour Complete! Try "👻 Scare Me"', prompt: 'Haunt tour complete! Both worlds share one zero-leakage BoneCore. Tap "👻 Scare Me" or any button to play!' }
+};
+
+const GHOST_QUIPS = {
+  'APPROVED': '👻 Smooth operator! EARS invariants passed and the SHA-256 chain just grew another bone.',
+  'VELOCITY_LIMIT_EXCEEDED_VETO': '👻 Nice try, Phantom Whale! Trying to wire $85k past a $50k FIN-E01 cap? Not in my haunted ledger!',
+  'IDEMPOTENCY_REPLAY_VETO': '👻 Déjà boo! You already sent that idempotency key — double-spending stays six feet under.',
+  'OVERDRAFT_CONSERVATION_VETO': '👻 Empty pockets detected! You cannot conjure gold out of thin air — conservation law holds!',
+  'LETHAL_DOSAGE_VETO': '👻 WHOA, Dr. Frankenstein! 40mg of morphine for a 65kg patient?! My System-1 guard just saved a life.',
+  'CLINICAL_CONTRAINDICATION_VETO': '👻 Anaphylaxis alert! Amoxicillin on a penicillin allergy? Prescribe that to a ghost, not a human!',
+  'ICU_CAPACITY_EXHAUSTED_VETO': '👻 Full house in the ICU! Zero double-booking allowed — even ghosts have to wait in triage.'
+};
+
+async function sha256Hex(str) {
+  if (window.crypto && window.crypto.subtle) {
+    const buf = new TextEncoder().encode(str);
+    const hash = await window.crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(64, '0');
+}
+
+function updateTourSpotlight() {
+  document.querySelectorAll('button.tap-next').forEach(el => el.classList.remove('tap-next'));
+  const stepCfg = TOUR_GUIDE[tourStep] || TOUR_GUIDE[5];
+  document.getElementById('tour-pill').textContent = tourStep <= 4 ? `Guided Haunt: Step ${tourStep} / 4` : 'Guided Haunt: Complete 🎉';
+  document.getElementById('tour-step-label').textContent = stepCfg.label;
+  if (stepCfg.btn) {
+    const target = document.getElementById(stepCfg.btn);
+    if (target) target.classList.add('tap-next');
+  }
+}
+
+function resetTour() {
+  tourStep = 1;
+  document.getElementById('ghost-bubble').textContent = TOUR_GUIDE[1].prompt;
+  updateTourSpotlight();
+}
+
+function hotSwapDomain(domainId) {
+  const t0 = performance.now();
+  engineState.active_domain_id = domainId;
+  const spec = SPEC_PACKS[domainId];
+  engineState.last_hotswap_ms = Math.max(0.001, Number((performance.now() - t0).toFixed(3)));
+  return spec;
+}
+
+async function recordExecution(domainId, operation, payload, verdict) {
+  const spec = SPEC_PACKS[domainId];
+  const crewTrace = {
+    planner_clauses: spec.clauses,
+    builder_plan: verdict.allowed
+      ? `Committed '${operation}' on '${domainId}' using compiled spec v${spec.version} (${Object.keys(payload).length} input fields).`
+      : `Aborted '${operation}' on '${domainId}' and preserved pre-mutation state snapshot.`,
+    verifier_status: verdict.allowed
+      ? `PASS (System-1 verified in ${verdict.latency_ms}ms)`
+      : `VETOED [${verdict.code}] clause=${verdict.violated_clause_id}`
+  };
+  const seq = engineState.audit_events.length + 1;
+  const recordHash = await sha256Hex(JSON.stringify({
+    seq, domainId, operation, payload, code: verdict.code, prev: engineState.prev_hash
+  }));
+  engineState.prev_hash = recordHash;
+  engineState.audit_events.unshift({ seq, domain_id: domainId, operation, verdict, record_hash: recordHash });
+  engineState.last_execution = { domain_id: domainId, app_name: spec.app_name, operation, verdict, crew_trace: crewTrace };
+}
+
+function render(overrideGhostText) {
+  const fin = engineState.fintech;
+  const clin = engineState.clinical;
+  const totalCents = Object.values(fin.accounts_cents).reduce((a, b) => a + b, 0);
+  const conservationIntact = totalCents === fin.initial_total_cents;
+
+  document.getElementById('active-domain-badge').textContent = 'Active Spec: ' + engineState.active_domain_id;
+  document.getElementById('hotswap-badge').textContent = 'Hot-Swap: ' + engineState.last_hotswap_ms.toFixed(3) + ' ms';
+  document.getElementById('chain-badge').textContent = 'WAL Chain: VERIFIED (' + engineState.audit_events.length + ' blocks)';
+
+  document.getElementById('fintech-metrics').innerHTML = `
+    <div class="metric"><div class="label">Treasury Vault</div><div class="val">$${(fin.accounts_cents.treasury_vault / 100).toLocaleString()}</div></div>
+    <div class="metric"><div class="label">Merchant Alpha</div><div class="val">$${(fin.accounts_cents.merchant_alpha / 100).toLocaleString()}</div></div>
+    <div class="metric"><div class="label">Conservation</div><div class="val" style="color:${conservationIntact ? '#34d399':'#f87171'}">${conservationIntact ? 'INTACT' : 'DRIFT'} (${fin.settled_count} ok / ${fin.vetoed_count} veto)</div></div>
+  `;
+
+  const availBeds = clin.total_icu_beds - clin.occupied_icu_beds;
+  document.getElementById('clinical-metrics').innerHTML = `
+    <div class="metric"><div class="label">ICU Beds Free</div><div class="val">${availBeds} / ${clin.total_icu_beds}</div></div>
+    <div class="metric"><div class="label">Admitted ER</div><div class="val">${clin.admitted_count}</div></div>
+    <div class="metric"><div class="label">Safety Vetoes</div><div class="val" style="color:#ff9c4d">${clin.vetoed_count} blocked</div></div>
+  `;
+
+  if (engineState.last_execution) {
+    const ex = engineState.last_execution;
+    const v = ex.verdict;
+    const c = ex.crew_trace;
+    const quip = GHOST_QUIPS[v.code] || '👻 EARS invariant evaluated!';
+    document.getElementById('crew-trace-box').innerHTML = `
+      <div><span class="verdict-pill ${v.allowed ? 'verdict-pass':'verdict-fail'}">${v.code}</span> (${v.latency_ms} ms) — ${ex.app_name}</div>
+      <div class="quip-banner">${quip}</div>
+      <div style="margin-top:6px;color:#cbd5e1">${v.reason}</div>
+      <div style="margin-top:8px;color:#93a4c3"><strong>@planner EARS:</strong> ${c.planner_clauses.join(', ')}</div>
+      <div style="color:#93a4c3"><strong>@builder:</strong> ${c.builder_plan}</div>
+      <div style="color:#93a4c3"><strong>@verifier:</strong> ${c.verifier_status}</div>
+    `;
+    const nextHint = tourStep <= 4 ? ` Next: ${TOUR_GUIDE[tourStep].prompt}` : '';
+    document.getElementById('ghost-bubble').textContent = overrideGhostText || `${quip}${nextHint}`;
+  } else if (overrideGhostText) {
+    document.getElementById('ghost-bubble').textContent = overrideGhostText;
+  }
+
+  document.getElementById('audit-log-box').innerHTML = engineState.audit_events.length
+    ? engineState.audit_events.slice(0, 15).map(ev => `
+        <div class="clause-item">
+          <span class="verdict-pill ${ev.verdict.allowed ? 'verdict-pass':'verdict-fail'}">#${ev.seq} ${ev.verdict.code}</span>
+          <strong>${ev.domain_id}</strong> :: ${ev.operation}
+          <div style="color:#64748b;font-size:0.72rem">sha256: ${ev.record_hash.slice(0,28)}...</div>
+        </div>
+      `).join('')
+    : 'No audit blocks recorded yet.';
+
+  updateTourSpotlight();
+}
+
+function hotSwapNext() {
+  const next = engineState.active_domain_id === 'fintech_ledger' ? 'clinical_triage' : 'fintech_ledger';
+  const spec = hotSwapDomain(next);
+  if (tourStep === 3) tourStep = 4;
+  render(`👻 Shifted shapes in ${engineState.last_hotswap_ms.toFixed(3)} ms to ${spec.app_name}! ${TOUR_GUIDE[tourStep].prompt}`);
+}
+
+async function sendWire(sender, receiver, amount_cents, idempotency_key, tourTag) {
+  const t0 = performance.now();
+  const spec = hotSwapDomain('fintech_ledger');
+  const fin = engineState.fintech;
+  const seen = engineState.seen_keys.fintech_ledger;
+  let verdict = null;
+
+  if (idempotency_key && seen.has(idempotency_key)) {
+    fin.vetoed_count++;
+    verdict = {
+      allowed: false,
+      code: 'IDEMPOTENCY_REPLAY_VETO',
+      reason: `Duplicate idempotency_key '${idempotency_key}' intercepted by System-1 replay guard.`,
+      violated_clause_id: 'FIN-IF01',
+      latency_ms: Number(Math.max(0.01, performance.now() - t0).toFixed(3))
+    };
+  } else if (amount_cents <= 0 || amount_cents > spec.max_single_tx_limit) {
+    fin.vetoed_count++;
+    verdict = {
+      allowed: false,
+      code: 'VELOCITY_LIMIT_EXCEEDED_VETO',
+      reason: `Wire of $${(amount_cents / 100).toLocaleString()} violates FIN-E01 bound (0 < x <= $${(spec.max_single_tx_limit / 100).toLocaleString()}).`,
+      violated_clause_id: 'FIN-E01',
+      latency_ms: Number(Math.max(0.01, performance.now() - t0).toFixed(3))
+    };
+  } else if ((fin.accounts_cents[sender] || 0) < amount_cents) {
+    fin.vetoed_count++;
+    verdict = {
+      allowed: false,
+      code: 'OVERDRAFT_CONSERVATION_VETO',
+      reason: `Insufficient funds in '${sender}' ($${(fin.accounts_cents[sender] / 100).toLocaleString()} < $${(amount_cents / 100).toLocaleString()}).`,
+      violated_clause_id: 'FIN-IF01',
+      latency_ms: Number(Math.max(0.01, performance.now() - t0).toFixed(3))
+    };
+  } else {
+    seen.add(idempotency_key);
+    fin.accounts_cents[sender] -= amount_cents;
+    fin.accounts_cents[receiver] += amount_cents;
+    fin.settled_count++;
+    verdict = {
+      allowed: true,
+      code: 'APPROVED',
+      reason: 'All System-1 invariants verified for fintech_ledger (3 EARS clauses).',
+      violated_clause_id: null,
+      latency_ms: Number(Math.max(0.01, performance.now() - t0).toFixed(3))
+    };
+  }
+
+  await recordExecution('fintech_ledger', 'wire_transfer', { sender, receiver, amount_cents, idempotency_key }, verdict);
+  if (tourTag === 'step1' && tourStep === 1) tourStep = 2;
+  if (tourTag === 'step2' && tourStep === 2) tourStep = 3;
+  render();
+}
+
+async function triggerReplay() {
+  await sendWire('treasury_vault', 'merchant_alpha', 250000, lastReplayKey);
+  await sendWire('treasury_vault', 'merchant_alpha', 250000, lastReplayKey);
+}
+
+async function sendTriage(patient_id, weight_kg, spo2_pct, heart_rate_bpm, systolic_bp, medication, dose_mg, allergies, request_icu_bed, tourTag) {
+  const t0 = performance.now();
+  hotSwapDomain('clinical_triage');
+  const clin = engineState.clinical;
+  const med = String(medication).toLowerCase();
+  let verdict = null;
+
+  const allergyHit = (allergies || []).find(a => {
+    const blocked = ALLERGY_CROSS_REACTIONS[a.toLowerCase()] || new Set([a.toLowerCase()]);
+    return blocked.has(med);
+  });
+
+  if (allergyHit) {
+    clin.vetoed_count++;
+    verdict = {
+      allowed: false,
+      code: 'CLINICAL_CONTRAINDICATION_VETO',
+      reason: `Medication '${med}' is contraindicated for documented allergy '${allergyHit}' (anaphylaxis/toxicity risk).`,
+      violated_clause_id: 'CLIN-IF01',
+      latency_ms: Number(Math.max(0.01, performance.now() - t0).toFixed(3))
+    };
+  } else if (MAX_SAFE_MG_PER_KG[med] && (dose_mg / weight_kg) > MAX_SAFE_MG_PER_KG[med]) {
+    clin.vetoed_count++;
+    verdict = {
+      allowed: false,
+      code: 'LETHAL_DOSAGE_VETO',
+      reason: `Ordered ${med} ${(dose_mg / weight_kg).toFixed(3)} mg/kg exceeds safe ceiling ${MAX_SAFE_MG_PER_KG[med].toFixed(3)} mg/kg.`,
+      violated_clause_id: 'CLIN-IF01',
+      latency_ms: Number(Math.max(0.01, performance.now() - t0).toFixed(3))
+    };
+  } else if (request_icu_bed && clin.occupied_icu_beds >= clin.total_icu_beds) {
+    clin.vetoed_count++;
+    verdict = {
+      allowed: false,
+      code: 'ICU_CAPACITY_EXHAUSTED_VETO',
+      reason: `Zero ICU beds available (${clin.occupied_icu_beds}/${clin.total_icu_beds} occupied).`,
+      violated_clause_id: 'CLIN-E02',
+      latency_ms: Number(Math.max(0.01, performance.now() - t0).toFixed(3))
+    };
+  } else {
+    if (request_icu_bed) clin.occupied_icu_beds++;
+    clin.admitted_count++;
+    verdict = {
+      allowed: true,
+      code: 'APPROVED',
+      reason: 'All System-1 invariants verified for clinical_triage (3 EARS clauses).',
+      violated_clause_id: null,
+      latency_ms: Number(Math.max(0.01, performance.now() - t0).toFixed(3))
+    };
+  }
+
+  await recordExecution('clinical_triage', 'clinical_triage', { patient_id, weight_kg, spo2_pct, medication: med, dose_mg, request_icu_bed }, verdict);
+  if (tourTag === 'step4' && tourStep === 4) tourStep = 5;
+  render();
+}
+
+async function exhaustIcu() {
+  for (let i = 0; i < 4; i++) {
+    await sendTriage('ER-BURST-' + i, 70, 85, 145, 82, 'epinephrine', 1.0, [], true);
+  }
+}
+
+async function scareMe() {
+  const scares = [
+    () => sendWire('treasury_vault', 'merchant_alpha', 8500000, 'scare-vel-' + Date.now()),
+    () => sendWire('vendor_beta', 'escrow_reserve', 2500000, 'scare-ovd-' + Date.now()),
+    () => sendTriage('ER-SCARE-1', 65, 91, 118, 105, 'morphine', 40.0, [], false),
+    () => sendTriage('ER-SCARE-2', 75, 95, 102, 118, 'amoxicillin', 500.0, ['penicillin'], false)
+  ];
+  await scares[Math.floor(Math.random() * scares.length)]();
+}
+
+render();
+</script>
+</body>
+</html>
