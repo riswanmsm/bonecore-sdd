@@ -215,7 +215,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <div class="ghost-avatar" aria-hidden="true">👻</div>
       <div class="ghost-speech">
         <strong>Spec-ter (Your Guiding Ghost): <span id="tour-step-label">Ready to Haunt!</span></strong>
-        <p id="ghost-bubble">Boo! I guard both banks and ER wards using one Kiro EARS skeleton. Follow the glowing <strong>TAP NEXT 👉</strong> button to see me work!</p>
+        <p id="ghost-bubble">Boo! I guard both payment ledgers and ER wards using one Kiro EARS skeleton. Follow the glowing <strong>TAP NEXT 👉</strong> button to see me work!</p>
       </div>
     </div>
     <div class="ghost-actions">
@@ -301,7 +301,7 @@ let tourStep = 1;
 const TOUR_GUIDE = {
   1: { btn: 'btn-fin-valid', label: 'Step 1/4: Settle a clean FinTech wire', prompt: 'Tap "✅ Valid $12,500 Wire" first — let us move some ghost gold legally!' },
   2: { btn: 'btn-fin-vel', label: 'Step 2/4: Try breaking the $50k EARS cap', prompt: 'Nice! Now tap "🛡️ Trigger $85,000 Velocity Veto" and watch System-1 slam the vault door.' },
-  3: { btn: 'btn-hotswap', label: 'Step 3/4: Hot-swap from Bank to ER in <5ms', prompt: 'Boom! Now tap "⚡ Hot-Swap Spec Pack" to morph this exact engine into a Clinical ER monitor.' },
+  3: { btn: 'btn-hotswap', label: 'Step 3/4: Hot-swap from Payment Ledger to ER in <5ms', prompt: 'Boom! Now tap "⚡ Hot-Swap Spec Pack" to morph this exact engine into a Clinical ER monitor.' },
   4: { btn: 'btn-clin-morphine', label: 'Step 4/4: Catch a lethal ER overdose', prompt: 'Zero code changed! Tap "☠️ Veto Lethal Morphine Dose" to save the patient via CLIN-IF01.' },
   5: { btn: null, label: 'Tour Complete! Try "👻 Scare Me"', prompt: 'Haunt tour complete! Both worlds share one zero-leakage BoneCore. Tap "👻 Scare Me" or any button to play!' }
 };
